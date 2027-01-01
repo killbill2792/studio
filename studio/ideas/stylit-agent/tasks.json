@@ -1,7 +1,7 @@
 {
   "product": "stylit",
   "idea": "stylit-agent",
-  "plan_version": 10,
+  "plan_version": 11,
   "merge_order": [
     "0a",
     "0b",
@@ -14,7 +14,13 @@
     "6",
     "8",
     "9",
-    "10"
+    "10",
+    "GD1",
+    "GD2",
+    "GD3",
+    "GD4",
+    "GD5",
+    "GD6"
   ],
   "tasks": [
     {
@@ -68,7 +74,7 @@
       ],
       "acceptance": [
         "CI: node tests/stylist/visionVersion.test.cjs tests matching/missing/stale PR-body versions using a mocked canonical source; workflow runs checker on pull_request and fails a mismatch against current studio main.",
-        "CI: current canonical vision is v2; reject coding PR bodies declaring v1, absent or unrecognized vision versions."
+        "CI: current canonical vision is v3; reject coding PR bodies declaring v1/v2, absent or unrecognized vision versions."
       ],
       "status": "proposed",
       "allowed_files": [
@@ -960,10 +966,10 @@
         "CI: node tests/stylist/findBuy.test.cjs verifies photo/brand/price on all cards and ZERO size/fit notes or Fit Check calls before user taps Try On, says/taps I like this, or says/taps Buy; only the interested item gets size and one fit note.",
         "CI: Fit Check recommendSizeAndFit requires profile measurements plus catalog garment_sizes or brandSizeCharts/brand_size_charts for web; INSUFFICIENT_DATA falls back to labeled top_size/bottom_size, else 'size not confirmed' and Fit Profile prompt; no invented size or live OCR.",
         "CI: proactive 'I found this' fires once per shoppable look after Elevate/Elevated/Makeover/tomorrow results, never at app open; user find/buy/shop requests work; call-to-action is Buy and inline swipe Shop card contains photo/brand/price, Try On/Buy and See all N inside Stylist.",
-        "CI: mock catalog-first GET /api/garments?active_only=true filters items without product_link; only one capped POST /api/searchwebproducts fallback; search missing key/outage returns real catalog items or empty + Retry, never fake products; no external calls in tests.",
+        "CI: mock catalog-first GET /api/garments?active_only=true filters items without product_link; catalog-index POST /api/searchwebproducts with no paid fallback after GD3; index outage returns real catalog items or empty + Retry, never fake products; no external calls in tests.",
         "CI: Buy only calls Linking.openURL with validated product_link/productUrl; remembers known size with 'pick Size M on the store page' in Stylit but makes no claim of preselection; known out of stock hides Buy; broken/missing link disables it; no checkout/payment/affiliate calls.",
         "CI: chat_messages buy_intent event + owner-only RLS reject cross-user access; repeated taps write only one row with specified source/size provenance; optional user_events; never write products/payment/orders or intent for broken link.",
-        "CI: Try On calls only merged PR #4 path under STYLIT_TRYON_TEST_ENABLED; failure preserves the product card with Retry Try On only; live search and keys remain gated.",
+        "CI: Try On calls only merged PR #4 path under STYLIT_TRYON_TEST_ENABLED; failure preserves the product card with Retry Try On only; live source access and keys remain gated.",
         "CI: Current Outfit item tap, Like, Try On or Buy (and no other trigger) opens a small Fit for you card for only that item; supported recommendSizeAndFit result + one fit note, colorScoring.computeColorScore verdict great/good/ok/risky, and one supported styleSuitability face/body line. Missing inputs yield not-enough-data, never invented scores.",
         "CI: Why this works hero action opens full supported face/skin/body summary for current look; no score fabricated and no Fit intelligence shown before interest.",
         "CI: Shop user queries render inline swipe row with See all N, no separate Shop page/sheet; all results and past Shop cards remain usable within the same continuous Stylist conversation.",
@@ -979,7 +985,7 @@
       ],
       "feature_gates": {
         "try_on": "STYLIT_TRYON_TEST_ENABLED for test-only calls; requires PR #4 merged",
-        "web_search": "Mocked and disabled until owner's final go-live approval; never store or enable production keys",
+        "web_search": "Mocked and disabled until separate owner-approved TEST source validation; GD3 removes paid fallback, never store or enable production keys",
         "affiliates": "None in v1; later owner approval"
       },
       "workflow_approval": "Approved by owner 2026-11-10, 10:40 AM PT",
@@ -991,8 +997,295 @@
         "components/StylistFitForYouCard.js",
         "components/StylistShopCard.js"
       ]
+    },
+    {
+      "id": "GD1",
+      "title": "Global catalog contract and offline permitted-store adapters",
+      "goal": "Build fixture-only normalized product/gallery contract and disabled source registry for US and international fashion; use a standalone bounded, guarded transport. Existing PR4 gallery and search route read-only.",
+      "edits": [
+        "api/_lib/globalCatalog/types.ts",
+        "api/_lib/globalCatalog/registry.ts",
+        "api/_lib/globalCatalog/safeFetch.ts",
+        "api/_lib/globalCatalog/normalize.ts",
+        "api/_lib/globalCatalog/adapters/shopify.ts",
+        "api/_lib/globalCatalog/adapters/woocommerce.ts",
+        "api/_lib/globalCatalog/adapters/productPage.ts",
+        "tests/offline/stylist/globalCatalogAdapters.test.ts",
+        "tests/offline/stylist/globalCatalogFixtures/shopify.json",
+        "tests/offline/stylist/globalCatalogFixtures/woocommerce.json",
+        "tests/offline/stylist/globalCatalogFixtures/productPage.json"
+      ],
+      "allowed_files": [
+        "api/_lib/globalCatalog/types.ts",
+        "api/_lib/globalCatalog/registry.ts",
+        "api/_lib/globalCatalog/safeFetch.ts",
+        "api/_lib/globalCatalog/normalize.ts",
+        "api/_lib/globalCatalog/adapters/shopify.ts",
+        "api/_lib/globalCatalog/adapters/woocommerce.ts",
+        "api/_lib/globalCatalog/adapters/productPage.ts",
+        "tests/offline/stylist/globalCatalogAdapters.test.ts",
+        "tests/offline/stylist/globalCatalogFixtures/shopify.json",
+        "tests/offline/stylist/globalCatalogFixtures/woocommerce.json",
+        "tests/offline/stylist/globalCatalogFixtures/productPage.json"
+      ],
+      "uses": [
+        "lib/productGallery.js",
+        "lib/productSearch.ts",
+        "tests/offline/stylist/gallery.test.ts",
+        "api/searchwebproducts/index.ts"
+      ],
+      "files": [
+        "api/_lib/globalCatalog/types.ts",
+        "api/_lib/globalCatalog/registry.ts",
+        "api/_lib/globalCatalog/safeFetch.ts",
+        "api/_lib/globalCatalog/normalize.ts",
+        "api/_lib/globalCatalog/adapters/shopify.ts",
+        "api/_lib/globalCatalog/adapters/woocommerce.ts",
+        "api/_lib/globalCatalog/adapters/productPage.ts",
+        "tests/offline/stylist/globalCatalogAdapters.test.ts",
+        "tests/offline/stylist/globalCatalogFixtures/shopify.json",
+        "tests/offline/stylist/globalCatalogFixtures/woocommerce.json",
+        "tests/offline/stylist/globalCatalogFixtures/productPage.json",
+        "lib/productGallery.js",
+        "lib/productSearch.ts",
+        "tests/offline/stylist/gallery.test.ts",
+        "api/searchwebproducts/index.ts"
+      ],
+      "depends_on": [],
+      "acceptance": [
+        "All candidate hosts disabled; offline Shopify/WooCommerce/JSON-LD fixtures; preserve original Unicode title, ISO currency, variant-scoped gallery and provenance; no guessed size, stock or shipping.",
+        "Deny internal/disallowed host or redirects, bounded time/bytes; no live external calls or paid providers. Existing gallery tests green; PR4/6 protected-set overlap check."
+      ],
+      "status": "proposed",
+      "release_gate": "Owner-merged v3 Studio decision and explicit Studio release for this task; exact-head green CI and independent Codex review. Separate owner approval before live/paid service, migration, deployment, scheduling or TestFlight release. Preserve PR4/6 protected paths.",
+      "start_gate": "Explicit Studio release; can begin independently of other features only if no protected-path overlap is proven",
+      "target": "test/nano-banana-stylist-home"
+    },
+    {
+      "id": "GD2",
+      "title": "Shared index, US purchasability and bounded refresh",
+      "goal": "Build fixture-backed search store and import runner, validate real garments/garment_sizes and RLS before applying any additive migration. No new tables.",
+      "edits": [
+        "api/_lib/globalCatalog/index.ts",
+        "api/_lib/globalCatalog/refresh.ts",
+        "scripts/globalCatalogRefresh.ts",
+        "tests/offline/stylist/globalCatalogRefresh.test.ts",
+        "scripts/migrations/20270101_global_catalog_provenance.sql"
+      ],
+      "allowed_files": [
+        "api/_lib/globalCatalog/index.ts",
+        "api/_lib/globalCatalog/refresh.ts",
+        "scripts/globalCatalogRefresh.ts",
+        "tests/offline/stylist/globalCatalogRefresh.test.ts",
+        "scripts/migrations/20270101_global_catalog_provenance.sql"
+      ],
+      "uses": [
+        "api/garments/index.ts",
+        "scripts/CREATE_GARMENTS_TABLE.sql",
+        "lib/garmentUtils.js"
+      ],
+      "files": [
+        "api/_lib/globalCatalog/index.ts",
+        "api/_lib/globalCatalog/refresh.ts",
+        "scripts/globalCatalogRefresh.ts",
+        "tests/offline/stylist/globalCatalogRefresh.test.ts",
+        "scripts/migrations/20270101_global_catalog_provenance.sql",
+        "api/garments/index.ts",
+        "scripts/CREATE_GARMENTS_TABLE.sql",
+        "lib/garmentUtils.js"
+      ],
+      "depends_on": [
+        "GD1"
+      ],
+      "acceptance": [
+        "Idempotent source/variant identity; never overwrite curated or user-owned items; no deletion of merchant images; blocked source/timeouts preserve last good index; cap and stop; zero paid calls.",
+        "Only verified US-available/purchasable items are shoppable; stock/US shipping unknown or noneligible never gets enabled Buy; preserve original currency/no made-up conversion.",
+        "TEST schema/migration and positive/negative RLS/ownership evidence after separate approval; if schema unsafe stop and request amendment. No production or account switch."
+      ],
+      "status": "proposed",
+      "release_gate": "Owner-merged v3 Studio decision and explicit Studio release for this task; exact-head green CI and independent Codex review. Separate owner approval before live/paid service, migration, deployment, scheduling or TestFlight release. Preserve PR4/6 protected paths.",
+      "migration_gate": "Only after approved TEST introspection and owner-approved exact SQL; no new tables or automatic migration"
+    },
+    {
+      "id": "GD3",
+      "title": "Catalog-first multilingual discovery and no paid fallback",
+      "goal": "Replace paid search route execution with shared index; preserve legacy API contract and region-aware caches.",
+      "edits": [
+        "api/searchwebproducts/index.ts",
+        "lib/productSearch.ts",
+        "lib/stylistServices.js",
+        "lib/stylistSourcing.js",
+        "api/_lib/globalCatalog/search.ts",
+        "tests/offline/stylist/globalCatalogSearch.test.ts",
+        "tests/stylist/globalSourcing.test.cjs"
+      ],
+      "allowed_files": [
+        "api/searchwebproducts/index.ts",
+        "lib/productSearch.ts",
+        "lib/stylistServices.js",
+        "lib/stylistSourcing.js",
+        "api/_lib/globalCatalog/search.ts",
+        "tests/offline/stylist/globalCatalogSearch.test.ts",
+        "tests/stylist/globalSourcing.test.cjs"
+      ],
+      "uses": [
+        "lib/stylistShopping.js",
+        "lib/productGallery.js"
+      ],
+      "files": [
+        "api/searchwebproducts/index.ts",
+        "lib/productSearch.ts",
+        "lib/stylistServices.js",
+        "lib/stylistSourcing.js",
+        "api/_lib/globalCatalog/search.ts",
+        "tests/offline/stylist/globalCatalogSearch.test.ts",
+        "tests/stylist/globalSourcing.test.cjs",
+        "lib/stylistShopping.js",
+        "lib/productGallery.js"
+      ],
+      "depends_on": [
+        "GD2"
+      ],
+      "acceptance": [
+        "All active discovery paths (search, More, automatic shopping suggestions) execute zero paid provider calls even with legacy key configured/empty index; GET gallery and POST compatibility preserved; no fake items.",
+        "Japanese/Korean Unicode cache keys distinct, US/global catalog available, filters and pagination stable, original currency/gallery/provenance survive, no comparing unlike currencies without approved timestamped conversion. Empty/partial honest.",
+        "Verify the current PR4 protected gallery safety tests and ownership behaviors without editing its tests; review exact file conflicts after PR4 merge/proof."
+      ],
+      "status": "proposed",
+      "release_gate": "Owner-merged v3 Studio decision and explicit Studio release for this task; exact-head green CI and independent Codex review. Separate owner approval before live/paid service, migration, deployment, scheduling or TestFlight release. Preserve PR4/6 protected paths. PR #4 must be merged/proven and current protected ownership behavior retained before route modification.",
+      "target": "test/nano-banana-stylist-home",
+      "external_dependencies": [
+        {
+          "repo": "killbill2792/MVPStyli",
+          "pull_request": 4,
+          "require": "merged and proven on default branch BEFORE any api/searchwebproducts/index.ts edit; explicit GD3 release and allowlist; no unrelated PR4 changes"
+        }
+      ]
+    },
+    {
+      "id": "GD4",
+      "title": "Global fashion galleries inside existing Stylist",
+      "goal": "Integrate complete same-variant product galleries and US eligibility, retaining existing fit/closet/cutout/try-on flows and four chips.",
+      "edits": [
+        "lib/stylistSourcing.js",
+        "lib/productGallery.js",
+        "lib/stylistShopping.js",
+        "lib/garmentUtils.js",
+        "screens/StylistScreen.js",
+        "components/StylistShopCard.js",
+        "components/StylistProductView.js",
+        "screens/ProductScreen.js",
+        "tests/stylist/globalFashionPresentation.test.cjs"
+      ],
+      "allowed_files": [
+        "lib/stylistSourcing.js",
+        "lib/productGallery.js",
+        "lib/stylistShopping.js",
+        "lib/garmentUtils.js",
+        "screens/StylistScreen.js",
+        "components/StylistShopCard.js",
+        "components/StylistProductView.js",
+        "screens/ProductScreen.js",
+        "tests/stylist/globalFashionPresentation.test.cjs"
+      ],
+      "uses": [
+        "lib/stylistCutout.js",
+        "lib/fitLogic.js",
+        "lib/tryonClient.ts",
+        "api/tryon/index.ts",
+        "tests/offline/stylist/gallery.test.ts"
+      ],
+      "files": [
+        "lib/stylistSourcing.js",
+        "lib/productGallery.js",
+        "lib/stylistShopping.js",
+        "lib/garmentUtils.js",
+        "screens/StylistScreen.js",
+        "components/StylistShopCard.js",
+        "components/StylistProductView.js",
+        "screens/ProductScreen.js",
+        "tests/stylist/globalFashionPresentation.test.cjs",
+        "lib/stylistCutout.js",
+        "lib/fitLogic.js",
+        "lib/tryonClient.ts",
+        "api/tryon/index.ts",
+        "tests/offline/stylist/gallery.test.ts"
+      ],
+      "depends_on": [
+        "GD3"
+      ],
+      "acceptance": [
+        "Verified US purchase links enabled only when eligible; inspiration-only distinguished; no guessed size/price; gallery uses all authorized same-variant real photos and only product-only photos for cutout board.",
+        "Find & buy, Today, More and Style this regressions green; no automatic try-on, no protected PR4 files or credit service changes, retain native UI and personal ranking. Full visual check on preview after approval.",
+        "Run existing protected gallery tests read-only; do not edit tests/offline/stylist/gallery.test.ts."
+      ],
+      "status": "proposed",
+      "release_gate": "Owner-merged v3 Studio decision and explicit Studio release for this task; exact-head green CI and independent Codex review. Separate owner approval before live/paid service, migration, deployment, scheduling or TestFlight release. Preserve PR4/6 protected paths.",
+      "target": "test/nano-banana-stylist-home"
+    },
+    {
+      "id": "GD5",
+      "title": "Budget-capped catalog pilot and preview release proof",
+      "goal": "After separate approval run a bounded pilot and prove US plus international inventory, review, deployment and on-device TestFlight testing.",
+      "edits": [
+        "scripts/globalCatalogRefresh.ts",
+        "docs/stylist/global-catalog-ops.md",
+        "tests/offline/stylist/globalCatalogAcceptance.test.ts"
+      ],
+      "allowed_files": [
+        "scripts/globalCatalogRefresh.ts",
+        "docs/stylist/global-catalog-ops.md",
+        "tests/offline/stylist/globalCatalogAcceptance.test.ts"
+      ],
+      "uses": [
+        ".eas/workflows/stylit-ota-preview.yml",
+        ".eas/workflows/stylit-testflight-preview.yml",
+        "vercel.json"
+      ],
+      "files": [
+        "scripts/globalCatalogRefresh.ts",
+        "docs/stylist/global-catalog-ops.md",
+        "tests/offline/stylist/globalCatalogAcceptance.test.ts",
+        ".eas/workflows/stylit-ota-preview.yml",
+        ".eas/workflows/stylit-testflight-preview.yml",
+        "vercel.json"
+      ],
+      "depends_on": [
+        "GD4"
+      ],
+      "acceptance": [
+        "Fixture suite plus 100 representative multilingual/US market queries; zero paid discovery calls or customer data transmission to sources; verified product/variant evidence. Pilot 3–5 approved sources per seed market and target 100 products per market; report actual deficits.",
+        "Source gates, per-host budgets, disabled scheduling by default; exact-head Codex P1/P2 resolution and merged preview SHA verification. Separately owner-approved Vercel TEST deployment and compatible Expo OTA or native TestFlight if needed; verify EAS delivery and actual update availability, no main/production promotion."
+      ],
+      "status": "proposed",
+      "release_gate": "Owner-merged v3 Studio decision and explicit Studio release for this task; exact-head green CI and independent Codex review. Separate owner approval before live/paid service, migration, deployment, scheduling or TestFlight release. Preserve PR4/6 protected paths.",
+      "live_gate": "No live refresh, schedule or Vercel/EAS action without separate owner approval; approval for exact scheduler path via amendment if needed"
+    },
+    {
+      "id": "GD6",
+      "title": "Later global expansion and no-fee visual similarity",
+      "goal": "Plan offline image/text embeddings and expand toward 20 authorized brands per market after budget/source approval.",
+      "edits": [],
+      "allowed_files": [],
+      "uses": [
+        "lib/stylistSourcing.js",
+        "api/_lib/globalCatalog/types.ts"
+      ],
+      "files": [
+        "lib/stylistSourcing.js",
+        "api/_lib/globalCatalog/types.ts"
+      ],
+      "depends_on": [
+        "GD5"
+      ],
+      "acceptance": [
+        "Design benchmark only; before code specify model/license, ownership, compute and exact files via further decision amendment; no paid generation or API dependency, no auto-spend."
+      ],
+      "status": "proposed",
+      "release_gate": "Owner-merged v3 Studio decision and explicit Studio release for this task; exact-head green CI and independent Codex review. Separate owner approval before live/paid service, migration, deployment, scheduling or TestFlight release. Preserve PR4/6 protected paths.",
+      "allowed_file_policy": "Planning only; separate owner-approved scope revision before any code write"
     }
   ],
-  "vision_version": "v2",
+  "vision_version": "v3",
   "brand_approval": "Owner-approved visual kit 2026-11-10 12:23 PM PT; motion override 12:24 PM PT; task order 12:29 PM PT"
 }
